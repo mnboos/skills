@@ -16,9 +16,31 @@ data unless the task changes them.
   the project's SDK and device profiles. Use capability checks where support
   varies. Check both sides of annotation-based feature flags when code or
   references move.
-- Validate values read from Application.Storage, properties, or phone
-  messages before casting. Keep existing stored records readable and give
-  nullable state an explicit lifecycle.
+- Follow Garmin's [Coding Conventions](https://developer.garmin.com/connect-iq/monkey-c/coding-conventions/).
+  Keep one class per source file, use the documented naming and brace style,
+  and call the superclass initializer first in subclasses.
+- Apply Garmin's [Monkey Types](https://developer.garmin.com/connect-iq/monkey-c/monkey-types/)
+  with the SDK compiler in strict mode (`monkeyc --typecheck 3`) for build
+  verification and enforce it in the project build once it passes. Type
+  fields, parameters, and return values. Let the compiler infer locals
+  from typed values and narrow nullable or union types before use.
+- Use named enums for closed sets such as note states and request operations.
+  Model records with typed, named fields. Keep positional arrays for formats
+  that require them and validate their length and element types when decoding.
+- Decode storage, properties, resources, and incoming messages at the
+  boundary. Check required keys, runtime types, and relevant constraints such
+  as allowed values and byte lengths. A dictionary type or cast does not
+  guarantee its shape. Use runtime checks such as `instanceof` for concrete
+  types and validate enum membership before casting external values.
+  Pass validated values or typed records to app logic.
+  Preserve existing stored and wire formats unless the task changes them.
+- Keep storage key construction with the code that owns the stored data.
+  Route related reads, writes, and deletes through that code so recovery and
+  sync use the same keys.
+- When a catch handles a failure locally, log a warning with the operation
+  and exception details before returning a fallback or continuing. Leave
+  logging to the caller when rethrowing. Keep tokens, keys, and audio out of
+  the log.
 - Trace foreground, background, and asynchronous transitions. Check that
   timers, capture, playback, and communications stop or complete on the
   relevant lifecycle paths. Handle callbacks that arrive after cancellation

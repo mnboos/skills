@@ -15,18 +15,18 @@ Write clear technical documentation using the Diataxis four-part model. Keep wor
 
 ## Steps
 
-1. Pick one primary Diataxis quadrant for the document so each page has a single purpose:
-   - Tutorial (learning-oriented): Guide a learner step by step through a safe exercise to a small working result.
-   - How-to guide (goal-oriented): Show how to solve a specific real-world task with practical, direct steps.
-   - Reference (information-oriented): State facts, APIs, CLI flags, schemas, or settings accurately and neutrally with minimal prose.
-   - Explanation (understanding-oriented): Clarify why things work the way they do, trade-offs, and background concepts without step-by-step recipes.
+1. Ask what the reader is trying to do right now. Choose the document type that serves their primary need.
+   - **Learning → Tutorial.** Build a skill through a guided exercise with a small, observable result.
+   - **Doing → How-to guide.** Complete a specific real-world task by following practical steps.
+   - **Looking things up → Reference.** Find an exact fact, such as an API signature, CLI flag, schema field, or setting.
+   - **Understanding → Explanation.** Make sense of why something works the way it does, including relevant concepts and trade-offs.
 2. Write in simple language using short sentences and plain words where possible.
 3. Prefer short paragraphs. Keep related sentences together when splitting them would interrupt the explanation.
 4. Use numbered lists for ordered steps and bulleted lists for options, rules, prerequisites, or examples.
 
 ## Gotchas
 
-- Mixing Diataxis quadrants on one page: Keep step-by-step recipes out of explanation pages, and keep deep background theory out of how-to guides. Link to the right page instead.
+- When a draft serves several reader needs, organize the page around its primary need. Move substantial material that serves another need to a suitable page and link to it where readers need it.
 - Dense walls of text: Break long prose into short paragraphs and lists so readers can scan quickly.
 
 ## Scope
@@ -34,6 +34,15 @@ Write clear technical documentation using the Diataxis four-part model. Keep wor
 Use this workflow for documentation changes. Answer quick questions directly. For a narrow copyedit, preserve the page's organization unless the user asks to restructure it. When the user wants a shareable document in a document tool rather than project files, use that tool and apply the quadrant rules inside it.
 
 ## Worked example
+
+The same topic, display language, can serve four different reader needs.
+
+| Reader need | Reader question | Document type |
+| --- | --- | --- |
+| Learning | “Can you walk me through localizing my first screen?” | Tutorial |
+| Doing | “How do I switch the app to German?” | How-to guide |
+| Looking things up | “Which locale codes does the app support?” | Reference |
+| Understanding | “Why does the app fall back to another language?” | Explanation |
 
 Input request — Edit a page for readers who want to change the display language. The page also lists every supported language and locale code.
 

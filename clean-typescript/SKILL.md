@@ -11,6 +11,18 @@ Follow these rules when writing or reviewing TypeScript code.
 
 Apply the rules to handwritten TypeScript in scope for the task. Leave generated files, vendor code, JavaScript-only changes, and unrelated cleanup outside this workflow.
 
+## IDE Inspections
+
+If an IDE is available during a clean-code review or refactor, ask the user whether to run relevant inspections and name the proposed checks and scope. An explicit request already authorizes that scan. Continue authorized code work while awaiting an answer.
+
+For a PyCharm maintainability review, consider these JavaScript and TypeScript inspections.
+
+- Check **Overly complex function**, **Function with too many parameters**, **Overly long function**, and **Overly nested function** for function metrics.
+- Check **Duplicated code fragment** and **Unused global symbol** for repeated logic and dead code.
+- For control flow, check **Duplicate condition in ‘if’ statement**, **‘if’ statement with identical branches**, and relevant checks from **Potentially confusing code constructs** and **Potentially undesirable code constructs**. Nested conditionals and complex boolean expressions are good starting points.
+
+Review each finding in context. Prefer named options when positional inputs can be confused, and extract cohesive responsibilities from long functions. Verify references in Vue templates, dynamic imports, module augmentations, and test mocks before removing symbols. Keep idiomatic callbacks, simple ternaries, intentional early exits, and test fixtures when they make the code clearer. Rerun the authorized checks after edits and report remaining findings that need judgment.
+
 ## 1. Type Safety
 
 * **Avoid type assertions:** Except for the third-party typing case below, do not use `as Type`, `<Type>value`, or the non-null assertion operator (`!`). These bypass the compiler and defeat static typing.
@@ -83,5 +95,6 @@ function getActiveUserEmails(users: User[]): string[] {
 ## 4. Readability and Naming
 
 * **Keep code readable:** Favor clear, step-by-step logic over clever one-liners, nested ternaries, or dense method chains. Assign intermediate steps to named variables.
+* **Destructure when it clarifies access:** Destructure properties and functions that can be called independently when it avoids repeated object access and the local names are clear. Keep methods that depend on `this` on their original object or bind them explicitly.
 * **Use plain words:** Name variables, functions, types, and files with simple, everyday words that describe what they hold or do.
 * **Avoid unnecessary adjectives:** Do not use vague, promotional, or filler adjectives in names, comments, or documentation (avoid words like `smart`, `fast`, `simple`, `advanced`, `clean`, `helper`, or `manager`). Only use an adjective when it states a concrete domain fact (such as `activeUsers` or `emptyCart`).

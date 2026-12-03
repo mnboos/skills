@@ -62,6 +62,9 @@ and callers, regardless of who wrote it.
   established missing-element contract and check relevant empty or short
   inputs. If handling a reachable missing element requires a new behavior
   choice, raise it as a bug separately unless fixes are in scope.
+- **TypeScript destructuring.** Destructure properties and receiver-independent
+  functions when it avoids repeated object access and the local names are
+  clear. Keep methods that depend on `this` on their receiver or bind them.
 - **Noise.** Remove verbose inline comments that narrate the code. Use names
   and control flow to make the operation clear, and keep short comments for
   intent, compatibility, or constraints the code cannot express. Remove

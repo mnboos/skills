@@ -5,7 +5,7 @@ description: Create, edit, or organize Justfiles for the just command runner, in
 
 # Justfiles
 
-Use the project's existing Justfile, task scripts, and documented `just` version. Keep existing recipe names, arguments, aliases, dependencies, and default behavior unless the request changes them. For a new Justfile, make bare `just` show the recipe list.
+Use the project's existing Justfile, task scripts, and documented `just` version. Keep existing recipe names, arguments, aliases, dependencies, and default behavior unless the request changes them. Name new justfiles `.justfile` by default unless the project or user specifies another name. Make bare `just` show the recipe list.
 
 ## Group recipes by purpose
 

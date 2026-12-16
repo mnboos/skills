@@ -1,6 +1,6 @@
 ---
 name: freecad-mcp
-description: Create, inspect, measure, and edit live FreeCAD models through MCP. Start with list_documents for an existing model or create_document for a new one. Use execute_code for FreeCAD Python.
+description: Create, measure, and edit live FreeCAD models through MCP. Use this skill to build or modify parametric parts, run FreeCAD Python, or visually verify rendered geometry with screenshots.
 ---
 
 # Use live FreeCAD
@@ -49,4 +49,12 @@ Expect `Plate 8.0 6400.0` (mm and mm³). For a shape with no editable dimensions
 | GUI timeout with a task ID | Poll `get_task_status` with that ID before retrying. If Unsloth suppresses duplicate polls, check `get_rpc_status` for dispatch health, then retrieve the terminal task result. |
 | Async job ID | Poll `get_async_status` with that ID. Reserve async for long computations on detached shape copies prepared synchronously. Apply results to the document with `execute_code`. |
 
-For modeling requests, make the edit, recompute, and verify the **final feature** against the requested dimensions or geometry. Continue past an empty feature or starter primitive. Use `get_view` when appearance matters. Save or export when the user requests a file. Report the measured result, or the last verified step and specific blocker.
+## Verify the finished model
+
+For modeling requests, recompute and verify the **final feature** against the requested dimensions and geometry. Continue past an empty feature or starter primitive.
+
+1. **Capture the target document.** Call `get_objects` with the document's internal `Name`, for example `{"doc_name":"PlateStudy","include_screenshot":true,"view_name":"Isometric"}`. Open the returned image and confirm the finished part is visible. If earlier features obscure it, adjust their visibility for inspection and restore any temporary changes afterward.
+2. **Inspect the requested features.** Check the image for missing features, gaps, and unexpected overlaps. Request another orientation when needed, such as `Bottom` for underside details. For a close-up, confirm the target document is active, then call `get_view` with the final feature's internal `Name` as `focus_object`. For hidden geometry, set up a section or clipping plane in FreeCAD and capture that prepared viewport directly. Restore any temporary view changes afterward.
+3. **Verify any correction.** If you find a problem, fix it, recompute, and inspect a fresh image. If MCP screenshots are unavailable or unusable, use a FreeCAD viewport capture or an equivalent render of the current model.
+
+Report the measurements and visual checks you completed, along with any specific blocker. Save or export when the user requests a file.

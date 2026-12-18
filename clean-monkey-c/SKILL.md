@@ -3,14 +3,18 @@ name: clean-monkey-c
 description: >-
   Use when implementing a Garmin Connect IQ feature, fixing a Monkey C bug,
   or reviewing or refactoring Garmin watch code or .mc files, including
-  lifecycle, storage, device compatibility, and memory issues.
+  strict typing, lifecycle, storage, device compatibility, and memory issues.
 ---
 
 # Clean Monkey C
 
 Read the manifest, Jungle build configuration, and affected callbacks first.
 Preserve supported devices, app permissions, feature variants, and stored
-data unless the task changes them.
+data unless the task changes them. Enforce these rules on all in-scope
+handwritten code, including tests. A review reports violations without
+editing sources or build settings.
+
+## Types and structure
 
 - Verify Toybox APIs, callback signatures, and feature availability against
   the project's SDK and device profiles. Use capability checks where support
@@ -21,12 +25,23 @@ data unless the task changes them.
   and call the superclass initializer first in subclasses.
 - Apply Garmin's [Monkey Types](https://developer.garmin.com/connect-iq/monkey-c/monkey-types/)
   with the SDK compiler in strict mode (`monkeyc --typecheck 3`) for build
-  verification and enforce it in the project build once it passes. Type
-  fields, parameters, and return values. Let the compiler infer locals
-  from typed values and narrow nullable or union types before use.
+  verification. Type every field, parameter and return value, including
+  private helpers and callbacks, using the SDK's required signatures.
+  Specify array elements, dictionary keys and values, and callback argument
+  and result types wherever the target SDK supports them. Infer locals only
+  from precise typed values. Narrow nullable and union types before use.
+- Keep broad SDK types at the adapter boundary. Never use a cast, suppressed
+  diagnostic or lower type-check level to conceal a mismatch. Document any
+  unavoidable SDK limitation and test the runtime check that covers it.
+- Keep callbacks short. Separate decoding, state transitions and device I/O.
+  Use guard clauses and descriptive names. Give each state transition one
+  owner and handle every supported state explicitly.
 - Use named enums for closed sets such as note states and request operations.
   Model records with typed, named fields. Keep positional arrays for formats
   that require them and validate their length and element types when decoding.
+
+## Boundaries and lifecycle
+
 - Decode storage, properties, resources, and incoming messages at the
   boundary. Check required keys, runtime types, and relevant constraints such
   as allowed values and byte lengths. A dictionary type or cast does not
@@ -52,8 +67,13 @@ data unless the task changes them.
   callbacks. Reuse the project's existing representations and explain device
   workarounds where their reason is hard to infer.
 
-Compile the affected device and feature variants with the repository's
-Connect IQ tooling. Use the simulator for observable behavior where practical.
+## Verify
+
+Compile the affected device and feature variants at level 3 with the
+repository's Connect IQ tooling. Use a per-run setting. Persist strict
+checking only when build configuration is in scope and the affected variants
+pass. Report any existing diagnostics separately from new ones. Use the
+simulator for observable behavior where practical.
 Report separately what compiled, what ran in the simulator, and what needs
 physical hardware. Give review findings with locations and concrete failure
 conditions.

@@ -1,15 +1,13 @@
 ---
 name: clean-typescript
-description: Writes and reviews TypeScript with runtime validation at boundaries, named functions, and narrow exceptions for assertions and inline callbacks. Use for handwritten TypeScript changes and reviews.
+description: Enforce strict typing, runtime validation, named functions and clean module boundaries when writing, reviewing or refactoring handwritten TypeScript.
 ---
 
 # Clean TypeScript Guidelines
 
-Follow these rules when writing or reviewing TypeScript code.
-
 ## Scope
 
-Apply the rules to handwritten TypeScript in scope for the task. Leave generated files, vendor code, JavaScript-only changes, and unrelated cleanup outside this workflow.
+Enforce these rules on in-scope handwritten TypeScript, including tests and component scripts. Leave generated files, vendor code, JavaScript-only changes and unrelated cleanup alone. Preserve observable behavior during refactors. Report review findings without editing files.
 
 ## IDE Inspections
 
@@ -25,11 +23,12 @@ Review each finding in context. Prefer named options when positional inputs can 
 
 ## 1. Type Safety
 
-* **Avoid type assertions:** Except for the third-party typing case below, do not use `as Type`, `<Type>value`, or the non-null assertion operator (`!`). These bypass the compiler and defeat static typing.
-* **No `any`:** Use `unknown` for values whose shape is not yet verified, then narrow them before use.
+* **Complete types.** Declare parameter and return types on every named function and method, including private helpers. Type fields, collection elements, generic arguments and callback contracts. Allow inference for locals, generic calls and inline callbacks only when the resulting types are precise. Use `Promise<T>` for async results and `void` for functions without a result.
+* **No `any`.** Reject explicit, implicit and propagated `any`. Assign untyped results to `unknown` and narrow before use. Check nullable values and possibly absent indexed entries. Never hide a violation with a double assertion, suppression or weaker compiler settings.
+* **No unchecked assertions.** Ban `as Type`, `<Type>value` and non-null assertions (`!`) except for the isolated typing defect below. Use `as const` for literal preservation and `satisfies` to check a shape while retaining inference. Neither validates external data.
 * **Use type guards and narrowing:** Write user-defined type guards (`value is Type`), or use `in` checks, `typeof`, `instanceof`, and discriminated unions so the compiler proves types naturally.
 * **Validate at boundaries:** Parse external inputs (JSON responses, environment variables, form data) with runtime checks or schema validators at the system boundary.
-* **Prefer string union types over `enum`:** Use `type Status = "open" | "closed"` instead of `enum` for simpler runtime behavior and cleaner narrowing.
+* **Model closed states.** Prefer string literal unions to new enums. Check exhaustive handling with `never` so a new variant forces a decision. Preserve existing public enum and wire contracts.
 * **Exceptions:** Only use a type assertion when interfacing with a broken third-party type definition where no runtime check is possible. Isolate the assertion inside a single small helper function and add a comment explaining why it cannot be avoided.
 
 ```ts
@@ -53,8 +52,8 @@ function getUserName(data: unknown): string {
 
 ## 2. Functions
 
-* **Use `function` declarations:** Always use the `function` keyword for named functions instead of assigning arrow functions to `const` variables.
-* **Avoid inline functions:** Do not pass multi-line or complex inline callbacks to methods like `.map()`, `.filter()`, `.reduce()`, or event listeners. Extract them into named `function` declarations.
+* **Use `function` declarations.** Declare named standalone functions with `function`. Keep receiver-dependent methods on their object.
+* **Extract complex callbacks.** Move multi-step logic into a typed named function. Preserve lexical `this`, callback identity and when reactive inputs are read. If a regular function would lose a required binding, retain a typed arrow at that boundary and delegate the work. For example, `items.filter(item => this.isEligible(item))` preserves the receiver while `items.filter(this.isEligible)` can lose it.
 * **When inline functions are acceptable:** Short, single-expression callbacks that depend directly on local closure variables (such as `items.filter((item) => item.groupId === currentGroupId)`) are acceptable when extracting them would obscure intent. Otherwise, pass a named function reference (such as `items.filter(isActive)`).
 
 ```ts
@@ -98,3 +97,7 @@ function getActiveUserEmails(users: User[]): string[] {
 * **Destructure when it clarifies access:** Destructure properties and functions that can be called independently when it avoids repeated object access and the local names are clear. Keep methods that depend on `this` on their original object or bind them explicitly.
 * **Use plain words:** Name variables, functions, types, and files with simple, everyday words that describe what they hold or do.
 * **Avoid unnecessary adjectives:** Do not use vague, promotional, or filler adjectives in names, comments, or documentation (avoid words like `smart`, `fast`, `simple`, `advanced`, `clean`, `helper`, or `manager`). Only use an adjective when it states a concrete domain fact (such as `activeUsers` or `emptyCart`).
+
+## Verify
+
+Run the project's type checker in strict mode, configured lint and focused tests. Use the appropriate component checker for framework files. If the project is less strict, use a per-run strict check where supported and separate existing diagnostics from new violations. Leave persistent configuration changes to explicit tooling tasks. Inspect inferred types, assertions and callback bindings even after a clean build. Report unavailable checks and give review findings with locations, violated rules and concrete fixes.

@@ -7,15 +7,26 @@ description: Summarize uncommitted Git changes by intent, behavior, and risk. Us
 
 ## Workflow
 
-### 1. Gather Context (If Missing)
-Use a supplied diff for requests scoped to that diff. When the user asks about a local working tree you can access, gather the changes directly:
+### 1. Select the evidence
+
+For a request scoped to a pasted patch, use only that patch. For a local repository, honor any path limits and inspect names before reading content. Run the relevant inventory from the repository root.
+
+| Request | Inventory | Evidence |
+|---|---|---|
+| Staged or “what will I commit?” | `git diff --cached --name-status` | HEAD to index only |
+| Unstaged tracked edits | `git diff --name-status` | Index to working tree only |
+| All local changes | `git status --short --untracked-files=all` | Both comparisons plus relevant untracked files |
+
+Screen both sides of renames. Skip likely secrets such as credentials, private keys and populated environment files before opening files or patches. Mention skipped coverage without exposing sensitive values. Avoid reading the working copy to infer staged content.
+
+For each requested comparison, pass only reviewed paths as literal arguments after `--`. Replace the example path with a selected file. If none qualify, skip the command entirely.
+
 ```bash
-git status --short --untracked-files=all
-git diff --cached
-git diff
+git --literal-pathspecs diff --cached --no-ext-diff --no-textconv -- 'src/requests.py'
+git --literal-pathspecs diff --no-ext-diff --no-textconv -- 'src/requests.py'
 ```
 
-Read the staged and unstaged diffs together. Keep whitespace visible and inspect relevant untracked files listed by status. Avoid opening or quoting files likely to contain secrets when they are unnecessary for the summary.
+For a full summary, label staged, unstaged and untracked contributions. Where a later edit reverses a staged change, explain both the next commit and the net working copy. Keep whitespace visible. Never stage, discard or commit during a summary.
 
 If repository access is unavailable, ask for the missing output only if it would materially improve the answer. Ask the user to omit `.env` files and redact secrets or credentials before pasting. With partial evidence, state what you could inspect and which behavior remains unknown. A status listing alone only establishes which paths changed.
 
@@ -36,7 +47,7 @@ For each semantic group, highlight:
 
 Keep the response scannable and structured as follows:
 
-1. **Executive Summary (1–2 sentences):** High-level takeaway of what the working tree currently accomplishes.
+1. **Executive Summary (1–2 sentences):** State the comparison and what the selected changes accomplish.
 2. **Changes by Intent:** Bullet points grouped by logical theme, referencing specific files/functions where helpful.
 3. **Contracts & Side Effects:** Any breaking changes, state mutations, or new dependencies.
 4. **Risks & Review Checklist:** Concrete edge cases, leftover debug code, or missing tests to verify before committing.

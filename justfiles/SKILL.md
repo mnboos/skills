@@ -5,11 +5,13 @@ description: Create, edit, or organize Justfiles for the just command runner, in
 
 # Justfiles
 
-Use the project's existing Justfile, task scripts, and documented `just` version. Keep existing recipe names, arguments, aliases, dependencies, and default behavior unless the request changes them. Name new justfiles `.justfile` by default unless the project or user specifies another name. Make bare `just` show the recipe list.
+Use the project's existing Justfile, task scripts and documented `just` version. Preserve names, arguments, aliases, dependencies and default behavior unless the request changes them. Check which recipe bare `just` selects before editing, including when the default is implicit. Avoid inserting a new recipe ahead of an implicit default.
+
+For a **new file**, default to `.justfile` and make bare `just` list recipes unless the user or project specifies otherwise.
 
 ## Group recipes by purpose
 
-- Assign every public task a `[group('Name')]` so it appears under a useful heading in `just --list`. Reuse established groups and put related definitions together in the file. Choose names that fit the project, such as `Setup`, `Development`, `Checks`, and `Build`.
+- Group new public tasks with `[group('Name')]` when supported by the project's version. Reuse established groups and put related definitions together. Preserve existing group membership and leave unrelated recipes alone unless reorganization is requested.
 - Keep each public recipe in one group unless people would reasonably look for it in more than one. Use the same group and description for all implementations of a task. Put a short comment above the attributes when the name alone gives too little context.
 - Mark internal helpers `[private]` or give them an underscore prefix. Keep the default list recipe out of the public task list when creating a new file.
 

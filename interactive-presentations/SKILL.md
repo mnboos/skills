@@ -20,8 +20,14 @@ Build a small webpage that an audience can explore on its own or with a presente
 2. Build directly when the content and direction are clear. When different structures would change how the audience understands the idea, use quick mockups to compare a few options.
 3. Explore visual styles when the user wants options or the style affects comprehension.
 4. Build and iterate. Refine content and visuals, then add interactions and animation such as hover details, clickable sections, or a guided walkthrough. Keep the key points visible without interaction; interaction should reveal detail, not hide the message. Personalize when useful, for example by highlighting each audience's focus areas.
-5. For group activities, verify that a participant can complete the requested action through the page. When participants will also edit the project, document how to contribute and organize their files to avoid conflicts.
+5. For group activities, identify who controls the page and who needs to see each change. Verify the participant flow using the checks below. If participants also edit the project, document how to contribute without file conflicts.
 6. Preview locally and verify the main interaction. Publish only when the destination and audience are authorized. If the user needs a script, add a presenter mode with speaker notes.
+
+## Verify group activities
+
+- For a presenter-led page or individual exercise, test the main action, keyboard access and reset on one device. State what is lost on reload.
+- For shared updates, use an authorized shared store or service. Keep private assignments visible only to their intended participants. A static page with browser-local storage alone cannot coordinate participants.
+- Test from two independent sessions. For a unique reservation, attempt the same claim concurrently. The shared service must accept only one, show the other participant how to recover and preserve the result after reload. Use test data. If shared infrastructure is unavailable, label the result a local prototype and identify what remains unverified.
 
 ## Worked example
 

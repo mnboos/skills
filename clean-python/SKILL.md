@@ -40,6 +40,12 @@ gaps. In reviews, report violations without editing files.
 - Keep parsing, domain rules and side effects in focused functions. Use
   guard clauses, descriptive names and named intermediate values. Give each
   invariant one owner. Extract an abstraction only for a concrete need.
+- Give structured dictionary returns a named shape. Use an existing response
+  model at a serialization boundary when it represents the result. Use
+  `TypedDict` when callers need a dictionary, and type nested records as well.
+  Mark omitted keys with `NotRequired` and use `T | None` for nullable values.
+  Reserve `dict[K, V]` for dynamic keys with a common value type. Use a dataclass
+  when an internal record benefits from attributes.
 - Catch exceptions at the layer that can recover, translate, or add context.
   Keep the protected block small enough that unrelated failures propagate
   correctly. Preserve the cause when translating an error.
@@ -47,18 +53,34 @@ gaps. In reviews, report violations without editing files.
   clear lifetimes. For retries and concurrent writes, check both the
   in-memory state and what readers can observe on disk or over the network.
   Keep blocking work off the event loop and propagate cancellation.
+- Write docstrings on three lines: opening triple quotes, a description starting with an imperative verb, and closing triple quotes.
 - Keep comments for constraints, assumptions, or reasons for a workaround.
   Follow the repository's formatter and type-checking conventions without
   churning unrelated files.
 
-## Verify
+## Lint and verify
 
-Run focused tests, lint and strict type checking with the project environment
-(for example, `mypy --strict` on the affected package or Pyright with its
-strict configuration). Check for inferred `Any` and uncovered functions even
-when the checker passes. Keep build policy unchanged unless requested. Report
-pre-existing diagnostics, new violations and unavailable checks separately.
-For reviews, give file, line, the rule or failing input and a concrete fix.
+- Read the project's lint configuration and check the edited files early.
+  Follow its import conventions. Move genuinely type-only imports behind
+  `TYPE_CHECKING` after checking for runtime annotation readers such as API
+  routers, validation models, and decorators. When imports or signatures touch
+  one of those boundaries, exercise framework startup and compare the generated
+  API schema if the project publishes one.
+- Make new boolean options keyword-only when the name clarifies the call.
+  Check callers before changing an existing signature, including framework
+  overrides, callbacks, and persisted job arguments. Scope lint exceptions to
+  the contract that needs them.
+- Keep tests independent of local environment settings. Override every setting
+  that can take precedence over an asserted fallback.
+- Run the configured formatter, focused tests, lint and strict type checking
+  with the project environment (for example, `mypy --strict` on the affected
+  package or Pyright with its strict configuration). Check for inferred `Any`
+  and uncovered functions even when the checker passes. Keep build policy
+  unchanged unless requested. After an autofix, review the diff for contract
+  changes and rerun the checks.
+- In reviews, give the file and line, the rule or triggering input, the
+  observable consequence and a concrete fix. Report pre-existing diagnostics,
+  new violations and unavailable checks separately.
 
 ## The Zen of Python
 

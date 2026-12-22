@@ -17,6 +17,8 @@ Assume parts will be 3D printed unless the user specifies another manufacturing 
 
 ## Work in the background with Docker
 
+Always use the latest available FreeCAD version in headless (Docker) mode, with a minimum version of 26.3. Verify the version inside the container before running a job; update or rebuild an older image rather than using an outdated installation.
+
 Default to the isolated Docker workflow for new models and saved `.FCStd` projects. Run the full Linux FreeCAD GUI under Xvfb inside the container so macros can use view providers and the 3D view without bringing the user's FreeCAD window forward. Use [the Docker workflow](references/docker-xvfb.md) for setup, running macros, and verifying results. In Unsloth, load it with `read_skill` using `{"name":"freecad-mcp","resource":"references/docker-xvfb.md"}`.
 
 For an existing project, use a saved file and stage a copy with any required linked files. Save edits to a separate output file by default. If the task depends on unsaved changes, ask the user to save a copy first. If Docker is unavailable, report the blocker and keep the task in background mode unless the user authorizes live MCP.

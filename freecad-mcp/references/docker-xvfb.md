@@ -4,7 +4,9 @@ Run the Linux GUI executable under `xvfb-run` inside Docker. This starts an inde
 
 ## Build the image
 
-Check the local Docker engine with `docker info`. From the `freecad-mcp` skill directory, build the bundled [Dockerfile](Dockerfile) as your regular host user and reuse the image for later jobs. The build creates a named container user with your UID and GID so FreeCAD can initialize its own profile and write outputs to the staged directory. This recipe uses Debian trixie's FreeCAD package. For a saved model that depends on a different FreeCAD version or workbench, use a compatible image with the required add-ons before editing.
+Always use the latest available FreeCAD version for headless Docker jobs, and never a version below 26.3. Verify the installed version inside the container before each job. Reuse an image only while it meets this requirement; otherwise update or rebuild it.
+
+Check the local Docker engine with `docker info`. From the `freecad-mcp` skill directory, build the bundled [Dockerfile](Dockerfile) as your regular host user. The build creates a named container user with your UID and GID so FreeCAD can initialize its own profile and write outputs to the staged directory. This recipe uses Debian trixie's FreeCAD package; if that package does not provide the latest version (>=26.3), update the image recipe to use a source that does before running a job. Install any workbenches required by a saved model in an image that meets the same version requirement.
 
 ```sh
 docker build --build-arg "FREECAD_UID=$(id -u)" --build-arg "FREECAD_GID=$(id -g)" \
